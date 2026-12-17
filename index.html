@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bordir yozishga xohish</title>
+<meta name="claude:search" content="Oʻzbek tilidagi shaxsiy sahifa: avval iPhone qulf ekraniga oʻxshash parol maydoni chiqadi, toʻgʻri raqamlar kiritilgach romashkalar va oʻtlar bilan qoplangan dala fonida sheʼr ochiladi. A private poem page in Uzbek behind an iPhone-style passcode screen, revealing a love poem over a chamomile meadow.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#9fc6e6;color:#fff;font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#meadow{position:fixed;inset:0;width:100%;height:100%;display:block;transition:filter 1.4s ease,transform 1.4s ease;filter:blur(18px) brightness(.7);transform:scale(1.08)}
+body.open #meadow{filter:none;transform:scale(1)}
+</style>
+<canvas id="meadow" aria-hidden="true"></canvas>
+
+<style>
+#lock{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vh,28px);padding:24px 16px;background:rgba(10,20,15,.28);transition:opacity .7s ease,transform .7s ease;z-index:2}
+body.open #lock{opacity:0;transform:translateY(-6%);pointer-events:none}
+#lock .ic{width:22px;height:28px;opacity:.95}
+#lock h1{margin:0;font-weight:500;font-size:20px;letter-spacing:.2px}
+#hint{margin:-8px 0 0;max-width:300px;text-align:center;font-size:14px;line-height:1.4;color:rgba(255,255,255,.85)}
+#dots{display:flex;gap:16px;height:16px}
+#dots span{width:13px;height:13px;border-radius:50%;border:1.5px solid #fff;transition:background .12s}
+#dots span.on{background:#fff}
+#dots.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(5px)}}
+#msg{min-height:20px;margin:-6px 0 0;font-size:14px;color:#fff;opacity:0;transition:opacity .2s}
+#msg.show{opacity:1}
+#pad{display:grid;grid-template-columns:repeat(3,auto);gap:clamp(12px,2.4vh,18px) 24px}
+#pad button{width:min(78px,22vw);height:min(78px,22vw);border-radius:50%;border:0;background:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:background .25s}
+#pad button:active,#pad button.hit{background:rgba(255,255,255,.55);transition:background 0s}
+#pad button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#pad b{font-size:34px;font-weight:400;line-height:1}
+#pad small{font-size:10px;letter-spacing:2px;font-weight:600;margin-top:2px;opacity:.9}
+.foot{width:min(300px,86vw);display:flex;justify-content:flex-end}
+.foot button{background:none;border:0;color:#fff;font:inherit;font-size:17px;padding:10px 4px;cursor:pointer}
+.foot button:focus-visible{outline:2px solid #fff;border-radius:6px}
+</style>
+<main id="lock" aria-label="Parol ekrani">
+  <svg class="ic" viewBox="0 0 22 28" fill="none" stroke="#fff" stroke-width="2"><rect x="1.5" y="12" width="19" height="14.5" rx="3" fill="#fff" stroke="none"/><path d="M5.5 12V8a5.5 5.5 0 0 1 11 0v4"/></svg>
+  <h1>Parolni kiriting</h1>
+  <p id="hint">Maslahat: tugʻilgan kuningiz, oyingiz va yilingizni kiriting</p>
+  <div id="dots" aria-hidden="true"></div>
+  <p id="msg" role="status" aria-live="polite"></p>
+  <div id="pad"></div>
+  <div class="foot"><button id="del" type="button">Bekor qilish</button></div>
+</main>
+
+<style>
+#poem{position:fixed;inset:0;overflow-y:auto;z-index:1;opacity:0;pointer-events:none;transition:opacity 1.2s ease .6s;padding:clamp(32px,8vh,90px) 16px 80px}
+body.open #poem{opacity:1;pointer-events:auto}
+#poem article{max-width:560px;margin:0 auto;padding:clamp(28px,5vw,48px) clamp(22px,5vw,52px);border-radius:28px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);color:#24331f;box-shadow:0 20px 60px rgba(20,40,10,.25);font-family:Lora,Georgia,serif}
+#poem .flower{display:block;width:54px;height:54px;margin:0 auto 18px}
+#poem .st{margin:0 0 1.5em;font-size:clamp(17px,2.2vw,19px);line-height:1.75}
+#poem .st span{display:block;opacity:0;transform:translateY(8px);transition:opacity .8s ease,transform .8s ease}
+#poem .st span.in{opacity:1;transform:none}
+#poem .q{font-style:italic;font-weight:600;color:#5a7a1e;text-align:center}
+#poem .last{margin-bottom:0}
+#poem article.note{margin-top:28px;font-size:clamp(17px,2.2vw,19px);line-height:1.75;opacity:0;transform:translateY(12px);transition:opacity 1.2s ease,transform 1.2s ease}
+#poem article.note.in{opacity:1;transform:none}
+#poem .note p{margin:0}
+</style>
+<section id="poem" aria-label="Sheʼr" aria-hidden="true">
+  <article>
+    <svg class="flower" viewBox="-30 -30 60 60" aria-hidden="true"><g fill="#fff" stroke="#d9dccf" stroke-width=".8"></g><circle r="8" fill="#f3c21b" stroke="#e09a12" stroke-width="1.2"/></svg>
+    <div id="verses"></div>
+  </article>
+  <article class="note">
+    <p id="note"></p>
+  </article>
+  <audio id="music" src="music.mp3" loop preload="auto"></audio>
+</section>
+
+<script>
+{
+const POEM = `Bordir yozishga xohish.
+ammo g'urur yo'l qo'ymas.
+Sevgilimga ko'nglim ochsamu,
+u ko'ngil eshigin ochmas.
+
+Sevgi osonmi, tez erishilsa?
+azob-uqubatlari bo'lmasa.
+Ammo yorim ko'nglin ochmasa,
+ko'nglim yetim qolmasmi?
+
+Shuncha harakat qilsamu,
+u buni ko'rmasa.
+Unga ko'nglim bersamu,
+u uni qaytarsa.
+Unga gul bersamu,
+u uni quritsa.
+
+Shunda ham bu sevgi deb bo'lurmi?
+
+Oshiq dardin birov tushunmas,
+oshiqni oshiq bilar.
+Oshiq kar kabi,
+birov so'zin eshitmas.
+Oshiq ko'r kabi,
+undan boshqasin ko'rmas.
+
+Ko'ngil ochish bo'lmadi oson,
+sevmaydi degan qo'rquv ketmadi har on.
+Ammo muhabbatim hurmati uchun,
+ochdim unga tuyg'ularim bir on.
+
+Ammo hali ham o'sha o'sha,
+yarim ko'nglim hali to'lmas.
+To'lib qolar bir kunmas bir kun,
+balkim chin sevgim yerda qolmas...`;
+
+const NOTE = `Profilingdagi hamma narsani olib tashlabsan, hatto ismingni ham. Bitta nuqta qilib qo'yibsan holos. O'zinga yozolmadim. Tinchlikmikin, hammasi yaxshimikin deb so'ramoqchi edim. Lekin unchalik yaxshiga o'xshamaydi. Shunga havotir oldim.`;
+const CODE = '02072008';
+const music = document.getElementById('music');
+function playMusic() {
+  try {
+    music.volume = 0;
+    const p = music.play();
+    if (p && p.catch) p.catch(() => {
+      /* if the browser blocked it, start on the next tap */
+      const go = () => { if (document.body.classList.contains('open')) { music.play().catch(() => {}); fade(); } };
+      addEventListener('pointerdown', go, {once: true});
+    });
+    fade();
+  } catch (e) {}
+}
+let fadeT;
+function fade() {
+  clearInterval(fadeT);
+  fadeT = setInterval(() => { music.volume = Math.min(1, music.volume + 0.05); if (music.volume >= 1) clearInterval(fadeT); }, 120);
+}
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fix = s => s.replace(/'/g, '\u02BB');
+
+/* poem */
+const stanzas = POEM.split(/\n\s*\n/);
+document.getElementById('verses').innerHTML = stanzas.map((st, i) => {
+  const lines = st.split('\n');
+  const cls = 'st' + (lines.length === 1 ? ' q' : '') + (i === stanzas.length - 1 ? ' last' : '');
+  return `<p class="${cls}">${lines.map(l => `<span>${esc(fix(l))}</span>`).join('')}</p>`;
+}).join('');
+document.getElementById('note').textContent = fix(NOTE);
+
+/* small flower petals in the card */
+const pg = document.querySelector('#poem .flower g');
+pg.innerHTML = Array.from({length: 16}, (_, i) => `<ellipse cx="0" cy="-17" rx="4.6" ry="11" transform="rotate(${i * 22.5})"/>`).join('');
+
+/* keypad */
+const keys = [['1',''],['2',''],['3',''],['4',''],['5',''],['6',''],['7',''],['8',''],['9',''],null,['0',''],null];
+const pad = document.getElementById('pad');
+pad.innerHTML = keys.map(k => k ? `<button type="button" data-k="${k[0]}" aria-label="${k[0]}"><b>${k[0]}</b>${k[1] ? `<small>${k[1]}</small>` : ''}</button>` : '<span></span>').join('');
+const dots = document.getElementById('dots');
+dots.innerHTML = '<span></span>'.repeat(CODE.length);
+const msg = document.getElementById('msg');
+const del = document.getElementById('del');
+let entry = '', busy = false;
+
+function render() {
+  [...dots.children].forEach((d, i) => d.classList.toggle('on', i < entry.length));
+  del.textContent = entry.length ? 'Oʻchirish' : 'Bekor qilish';
+}
+function press(k) {
+  if (busy || entry.length >= CODE.length) return;
+  entry += k; msg.classList.remove('show'); render();
+  if (entry.length === CODE.length) setTimeout(check, 180);
+}
+function check() {
+  if (entry === CODE) { playMusic(); unlock(); return; }
+  busy = true;
+  try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch (e) {}
+  dots.classList.add('shake');
+  msg.textContent = 'Notoʻgʻri parol. Qaytadan urinib koʻring.';
+  msg.classList.add('show');
+  setTimeout(() => { dots.classList.remove('shake'); entry = ''; render(); busy = false; }, 480);
+}
+function unlock() {
+  document.body.classList.add('open');
+  document.getElementById('lock').setAttribute('aria-hidden', 'true');
+  const poem = document.getElementById('poem');
+  poem.setAttribute('aria-hidden', 'false');
+  poem.scrollTop = 0;
+  const spans = poem.querySelectorAll('.st span');
+  spans.forEach((s, i) => setTimeout(() => s.classList.add('in'), 1300 + i * 140));
+  setTimeout(() => poem.querySelector('.note').classList.add('in'), 1300 + spans.length * 140 + 400);
+}
+function lock() {
+  document.body.classList.remove('open');
+  document.getElementById('lock').setAttribute('aria-hidden', 'false');
+  document.getElementById('poem').setAttribute('aria-hidden', 'true');
+  document.querySelectorAll('#poem .st span, #poem .note').forEach(s => s.classList.remove('in'));
+  clearInterval(fadeT); music.pause(); music.currentTime = 0;
+  entry = ''; msg.classList.remove('show'); render();
+}
+
+pad.addEventListener('click', e => { const b = e.target.closest('button'); if (b) press(b.dataset.k); });
+del.addEventListener('click', () => { if (busy) return; entry = entry.slice(0, -1); render(); });
+addEventListener('keydown', e => {
+  if (document.body.classList.contains('open')) return;
+  if (/^[0-9]$/.test(e.key)) {
+    press(e.key);
+    const b = pad.querySelector(`[data-k="${e.key}"]`);
+    if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 120); }
+  } else if (e.key === 'Backspace' && !busy) { entry = entry.slice(0, -1); render(); }
+});
+render();
+
+/* chamomile meadow */
+const cv = document.getElementById('meadow');
+const cx = cv.getContext('2d');
+function rng(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+
+function daisy(x, y, r, tilt, rot, R) {
+  cx.save();
+  cx.translate(x, y);
+  cx.scale(1, tilt);
+  cx.rotate(rot);
+  const n = 14 + Math.floor(R() * 8);
+  for (let i = 0; i < n; i++) {
+    cx.save();
+    cx.rotate(i / n * Math.PI * 2 + R() * 0.15);
+    const len = r * (0.9 + R() * 0.25);
+    const g = cx.createLinearGradient(0, -r * 0.3, 0, -len * 1.05);
+    g.addColorStop(0, '#e9ece0'); g.addColorStop(0.35, '#ffffff'); g.addColorStop(1, '#fbfbf6');
+    cx.fillStyle = g;
+    cx.beginPath();
+    cx.ellipse(0, -len * 0.58, r * 0.17, len * 0.5, 0, 0, Math.PI * 2);
+    cx.fill();
+    cx.restore();
+  }
+  const c = cx.createRadialGradient(-r * 0.08, -r * 0.1, r * 0.02, 0, 0, r * 0.34);
+  c.addColorStop(0, '#ffe86a'); c.addColorStop(0.6, '#f5c00f'); c.addColorStop(1, '#d48a0a');
+  cx.fillStyle = c;
+  cx.beginPath(); cx.arc(0, 0, r * 0.32, 0, Math.PI * 2); cx.fill();
+  cx.restore();
+}
+
+function draw() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  const W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const R = rng(20080702);
+  const hz = H * 0.34;
+
+  /* sky */
+  const sky = cx.createLinearGradient(0, 0, 0, hz);
+  sky.addColorStop(0, '#6fa8dc'); sky.addColorStop(0.7, '#b9d9ef'); sky.addColorStop(1, '#f3ecd2');
+  cx.fillStyle = sky; cx.fillRect(0, 0, W, hz + 2);
+  /* sun glow */
+  const sun = cx.createRadialGradient(W * 0.78, hz * 0.35, 0, W * 0.78, hz * 0.35, W * 0.45);
+  sun.addColorStop(0, 'rgba(255,250,220,.95)'); sun.addColorStop(0.12, 'rgba(255,245,200,.55)'); sun.addColorStop(1, 'rgba(255,245,200,0)');
+  cx.fillStyle = sun; cx.fillRect(0, 0, W, hz + 2);
+  /* clouds */
+  for (let i = 0; i < 6; i++) {
+    const x = R() * W, y = hz * (0.15 + R() * 0.45), s = 40 + R() * 70;
+    cx.fillStyle = 'rgba(255,255,255,.55)';
+    for (let j = 0; j < 5; j++) { cx.beginPath(); cx.ellipse(x + (j - 2) * s * 0.45, y + Math.sin(j) * s * 0.08, s * 0.5, s * 0.22, 0, 0, Math.PI * 2); cx.fill(); }
+  }
+  /* far hills */
+  cx.fillStyle = '#8fb27a';
+  cx.beginPath(); cx.moveTo(0, hz);
+  for (let x = 0; x <= W; x += 20) cx.lineTo(x, hz - 18 - Math.sin(x / W * 5 + 1) * 14 - Math.sin(x / W * 13) * 5);
+  cx.lineTo(W, hz + 4); cx.lineTo(0, hz + 4); cx.fill();
+  cx.fillStyle = '#6f9a55';
+  cx.beginPath(); cx.moveTo(0, hz + 4);
+  for (let x = 0; x <= W; x += 20) cx.lineTo(x, hz - 4 - Math.sin(x / W * 7 + 3) * 8);
+  cx.lineTo(W, hz + 6); cx.lineTo(0, hz + 6); cx.fill();
+
+  /* field */
+  const fld = cx.createLinearGradient(0, hz, 0, H);
+  fld.addColorStop(0, '#9cc06a'); fld.addColorStop(0.35, '#5f9a3a'); fld.addColorStop(1, '#2f6a22');
+  cx.fillStyle = fld; cx.fillRect(0, hz, W, H - hz);
+
+  /* items sorted far to near */
+  const items = [];
+  const area = W * (H - hz);
+  const nGrass = Math.min(9000, area / 45), nFlow = Math.min(1400, area / 330);
+  for (let i = 0; i < nGrass; i++) items.push({t: 0, d: Math.pow(R(), 0.8), x: R()});
+  for (let i = 0; i < nFlow; i++) items.push({t: 1, d: Math.pow(R(), 0.9), x: R()});
+  items.sort((a, b) => a.d - b.d);
+
+  for (const it of items) {
+    const y = hz + it.d * (H - hz) * 1.05;
+    const x = it.x * W;
+    const k = 0.08 + it.d * 1.1; /* perspective scale */
+    if (it.t === 0) {
+      const h = (14 + R() * 26) * k * 1.6, lean = (R() - 0.45) * h * 0.5;
+      const lum = 28 + R() * 22 + it.d * 4;
+      cx.strokeStyle = `hsl(${88 + R() * 22},${45 + R() * 20}%,${lum}%)`;
+      cx.lineWidth = Math.max(0.6, 2.2 * k);
+      cx.beginPath(); cx.moveTo(x, y); cx.quadraticCurveTo(x + lean * 0.3, y - h * 0.6, x + lean, y - h); cx.stroke();
+    } else {
+      const r = (5 + R() * 4) * k * 2.1, sh = (16 + R() * 24) * k * 2;
+      const lean = (R() - 0.5) * sh * 0.3;
+      cx.strokeStyle = '#4c7f2c'; cx.lineWidth = Math.max(0.6, 1.6 * k);
+      cx.beginPath(); cx.moveTo(x, y); cx.quadraticCurveTo(x, y - sh * 0.5, x + lean, y - sh); cx.stroke();
+      daisy(x + lean, y - sh, r, 0.45 + R() * 0.5, R() * 6.28, R);
+    }
+  }
+  /* soft light veil */
+  const v = cx.createLinearGradient(0, hz - 20, 0, hz + (H - hz) * 0.3);
+  v.addColorStop(0, 'rgba(255,248,220,.35)'); v.addColorStop(1, 'rgba(255,248,220,0)');
+  cx.fillStyle = v; cx.fillRect(0, hz - 20, W, (H - hz) * 0.3 + 20);
+}
+let t;
+const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(draw, 120); });
+ro.observe(document.body);
+draw();
+}
+</script>
+</body>
