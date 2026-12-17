@@ -66,6 +66,8 @@ body.open #poem{opacity:1;pointer-events:auto}
 #poem .st span.in{opacity:1;transform:none}
 #poem .q{font-style:italic;font-weight:600;color:#5a7a1e;text-align:center}
 #poem .last{margin-bottom:0}
+#poem .sign{margin:1.6em 0 0;text-align:right;font-style:italic;color:#5a7a1e;opacity:0;transition:opacity 1s ease}
+#poem .sign.in{opacity:1}
 #poem article.note{margin-top:28px;font-size:clamp(17px,2.2vw,19px);line-height:1.75;opacity:0;transform:translateY(12px);transition:opacity 1.2s ease,transform 1.2s ease}
 #poem article.note.in{opacity:1;transform:none}
 #poem .note p{margin:0}
@@ -74,6 +76,7 @@ body.open #poem{opacity:1;pointer-events:auto}
   <article>
     <svg class="flower" viewBox="-30 -30 60 60" aria-hidden="true"><g fill="#fff" stroke="#d9dccf" stroke-width=".8"></g><circle r="8" fill="#f3c21b" stroke="#e09a12" stroke-width="1.2"/></svg>
     <div id="verses"></div>
+    <p class="sign">Shoir: oʻzim</p>
   </article>
   <article class="note">
     <p id="note"></p>
@@ -191,13 +194,14 @@ function unlock() {
   poem.scrollTop = 0;
   const spans = poem.querySelectorAll('.st span');
   spans.forEach((s, i) => setTimeout(() => s.classList.add('in'), 1300 + i * 140));
-  setTimeout(() => poem.querySelector('.note').classList.add('in'), 1300 + spans.length * 140 + 400);
+  setTimeout(() => poem.querySelector('.sign').classList.add('in'), 1300 + spans.length * 140 + 200);
+  setTimeout(() => poem.querySelector('.note').classList.add('in'), 1300 + spans.length * 140 + 900);
 }
 function lock() {
   document.body.classList.remove('open');
   document.getElementById('lock').setAttribute('aria-hidden', 'false');
   document.getElementById('poem').setAttribute('aria-hidden', 'true');
-  document.querySelectorAll('#poem .st span, #poem .note').forEach(s => s.classList.remove('in'));
+  document.querySelectorAll('#poem .st span, #poem .note, #poem .sign').forEach(s => s.classList.remove('in'));
   clearInterval(fadeT); music.pause(); music.currentTime = 0;
   entry = ''; msg.classList.remove('show'); render();
 }
